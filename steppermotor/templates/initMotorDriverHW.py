@@ -3,20 +3,31 @@
 import deviceaccess as da
 import sys
 
-if len(sys.argv) < 4:
-    print("Usage: initMotorDriverHW.py <dMapFileName> <boardAliasName> <bspName>")
+if len(sys.argv) < 3:
+    print("Usage: initMotorDriverHW.py <dMapFileName> <boardAliasName>")
     sys.exit(1)
 
-dMapFileName = sys.argv[1]
-deviceName = sys.argv[2]
-bspName = sys.argv[3]
+dmap_file_name = sys.argv[1]
+device_name = sys.argv[2]
 
-da.setDMapFilePath(dMapFileName)
+da.setDMapFilePath(dmap_file_name)
 
-print("Performing initialization of device "+deviceName+".")
-device = da.Device(deviceName)
-device.open()
+print(f"Performing initialization of device {device_name}.")
 
+for dev in ("CARRIER_BOARD", device_name):
+    device = da.Device("CARRIER_BOARD")
+    device.open()
 
-if device.read(f"{bspName}.WORD_RESET_N") == 0:
-    device.write(f"{bspName}.WORD_RESET_N", 1)
+    register_catalogue = device.getRegisterCatalogue()
+
+    if register_catalogue.hasRegister("BSP.WORD_RESET_N"):
+        if device.read("BSP.WORD_RESET_N") == 0:
+            device.write("BSP.WORD_RESET_N", 1)
+    elif register_catalogue.hasRegister("BOARD.0.WORD_RESET_N"):
+        if device.read("BOARD.0.WORD_RESET_N") == 0:
+            device.write("BOARD.0.WORD_RESET_N", 1)
+    else:
+        print("No reset register found on the carrier board. Please check the register catalogue.")
+        sys.exit(1)
+
+    device.close()
