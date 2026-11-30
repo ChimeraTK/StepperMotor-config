@@ -27,7 +27,7 @@
         </variable>
         <variable name="motorDriverModuleName" type="string">
             % for motor_number, motor in  motor_cfg.motors.items():
-            <value i="${motor_number}"  v="FMC${motor.port + 1}"/>
+            <value i="${motor_number}"  v="FMC${motor_number // 2 + 1}"/>
             % endfor
         </variable>
         <variable name="motorDriverId" type="uint32">
