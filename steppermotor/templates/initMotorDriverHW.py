@@ -4,30 +4,51 @@ import deviceaccess as da
 import sys
 
 if len(sys.argv) < 3:
-    print("Usage: initMotorDriverHW.py <dMapFileName> <boardAliasName>")
+    print("Usage: initMotorDriverHW.py <dMapFileName> <boardAliasName> [bspName]")
     sys.exit(1)
 
-dmap_file_name = sys.argv[1]
-device_name = sys.argv[2]
+dMapFileName = sys.argv[1]
+deviceName = sys.argv[2]
+# If bspName is given explicitly, only that prefix is tried. Otherwise the
+# script auto-detects BSP. vs BOARD.0. from the register catalogue.
+bspName = sys.argv[3] if len(sys.argv) > 3 else None
 
-da.setDMapFilePath(dmap_file_name)
+da.setDMapFilePath(dMapFileName)
 
-print(f"Performing initialization of device {device_name}.")
+print("Performing initialization of device " + deviceName + ".")
 
-for dev in ("CARRIER_BOARD", device_name):
-    device = da.Device("CARRIER_BOARD")
-    device.open()
+RESET_REGISTER_BASE = "WORD_RESET_N"
+DEFAULT_PREFIXES = ("BSP", "BOARD.0")
 
-    register_catalogue = device.getRegisterCatalogue()
 
-    if register_catalogue.hasRegister("BSP.WORD_RESET_N"):
-        if device.read("BSP.WORD_RESET_N") == 0:
-            device.write("BSP.WORD_RESET_N", 1)
-    elif register_catalogue.hasRegister("BOARD.0.WORD_RESET_N"):
-        if device.read("BOARD.0.WORD_RESET_N") == 0:
-            device.write("BOARD.0.WORD_RESET_N", 1)
-    else:
-        print("No reset register found on the carrier board. Please check the register catalogue.")
+def releaseReset(dev):
+    """Open the named device and release its WORD_RESET_N. Exits on any failure."""
+    try:
+        device = da.Device(dev)
+        device.open()
+    except Exception as e:
+        print(f"Could not open device {dev}: {e}")
         sys.exit(1)
 
-    device.close()
+    try:
+        registerCatalogue = device.getRegisterCatalogue()
+
+        candidates = ([bspName] if bspName else DEFAULT_PREFIXES)
+        registerName = next((f"{prefix}.{RESET_REGISTER_BASE}" for prefix in candidates
+                             if registerCatalogue.hasRegister(f"{prefix}.{RESET_REGISTER_BASE}")), None)
+        if registerName is None:
+            tried = ", ".join(f"{prefix}.{RESET_REGISTER_BASE}" for prefix in candidates)
+            print(f"No reset register ({tried}) found on {dev}. "
+                  "Please check the register catalogue.")
+            sys.exit(1)
+
+        if device.read(registerName) == 0:
+            device.write(registerName, 1)
+    finally:
+        device.close()
+
+
+# First release the reset on the FMC carrier board, so the motor driver FPGA is
+# held out of reset. Then release the reset on the motor driver card itself.
+for dev in ("CARRIER_BOARD", deviceName):
+    releaseReset(dev)

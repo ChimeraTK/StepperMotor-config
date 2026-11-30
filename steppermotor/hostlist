@@ -12,3 +12,6 @@ xfelcpusynclamsqs1.desy.de   D           XFEL             LAM.ACT.EXP/XHEXP1.SQS
 xfelcpusynclamdev1.desy.de   D           LAB              LAM.ACT/LAMDEV1
 mskcpusynclamdev2.desy.de    D           LAB              ODL/LAMDEV2
 mskcpusync26a2.desy.de       D           LAB              ODL/26A2
+
+#Dev
+mskcpudemo.desy.de           D           DEVEL            LAM.DEV/DEMO
