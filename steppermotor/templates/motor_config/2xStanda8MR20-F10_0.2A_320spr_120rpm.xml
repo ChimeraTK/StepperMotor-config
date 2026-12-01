@@ -8,7 +8,7 @@
     <Register name="maximumVelocity" value="0x53E"/>
     <Register name="proportionalityFactorData" value="0xAE05"/>
     <Register name="referenceConfigAndRampModeData" value="0x300"/>
-    <Register name="stallGuardControlData" value="0x10004"/>
+    <Register name="stallGuardControlData" value="0x10005"/>
   </MotorControlerConfig>
   <MotorControlerConfig motorID="1">
     <Register name="dividersAndMicroStepResolutionData" value="0x7B03"/>
@@ -17,6 +17,6 @@
     <Register name="maximumVelocity" value="0x53E"/>
     <Register name="proportionalityFactorData" value="0xAE05"/>
     <Register name="referenceConfigAndRampModeData" value="0x300"/>
-    <Register name="stallGuardControlData" value="0x10004"/>
+    <Register name="stallGuardControlData" value="0x10005"/>
   </MotorControlerConfig>
 </MotorDriverCardConfig>
