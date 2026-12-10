@@ -1,7 +1,7 @@
 (ACCELERATOR,STATION)=INSTANCE_CONFIG
 
 SERVERNAME=STATION
-EXECUTABLE_IN_PACKAGE='/usr/bin/steppermotorserver'
+EXECUTABLE_IN_PACKAGE='/usr/bin/stepper_motor_server'
 WORKDIR=f'/var/epics-servers/{SERVERNAME}'
 FILES_TO_SYMLINK_BETWEEN_INSTANCES=''
 MAKE_EXECUTABLE=['initMotorDriverHW.py', 'req/make_motor_links.py']

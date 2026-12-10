@@ -37,7 +37,7 @@
         </variable>
         <variable name="motorDriverConfigFile" type="string">
             % for motor_number, motor in  motor_cfg.motors.items():
-            <value i="${motor_number}"  v="${motor.config_file}"/>
+            <value i="${motor_number}"  v="motor_config/${motor.config_file}"/>
             % endfor
         </variable>
         <variable name="userUnitToStepsRatio" type="float">
